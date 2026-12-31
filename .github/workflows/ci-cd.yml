@@ -1,0 +1,177 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/panyamhemanth/wisecow
+  CLUSTER_NAME: wisecow
+
+jobs:
+  build-test:
+    name: Build, smoke test & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image for CI
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: wisecow:ci
+
+      - name: Run container for smoke test
+        id: smoke
+        run: |
+          CID=$(docker run -d --rm -p 4499:4499 wisecow:ci)
+          trap "docker rm -f $CID >/dev/null 2>&1 || true" EXIT
+          echo "container_id=$CID" >> "$GITHUB_OUTPUT"
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:4499/ >/dev/null 2>&1; then
+              echo "wisecow ready on port 4499"; exit 0
+            fi
+            sleep 1
+          done
+          echo "wisecow did not become ready" >&2
+          docker logs $CID || true
+          exit 1
+
+      - name: Verify smoke response
+        run: |
+          curl -fsS http://127.0.0.1:4499/ | grep -q '<pre>'
+          echo "smoke response contains cowsay <pre> block"
+
+      - name: Validate Kubernetes manifests
+        run: |
+          kubectl kustomize k8s/ >/dev/null
+          echo "k8s manifests kustomize valid"
+
+      - name: Run Python unit tests
+        run: python3 -m unittest discover -s scripts/tests -v
+
+  publish:
+    name: Build & push container image to GHCR
+    needs: build-test
+    if: >
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image tags
+        id: tags
+        run: |
+          echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          echo "short=${{ github.sha }}" | cut -c1-7 >> "$GITHUB_ENV" || true
+          echo "short=${{ github.sha }}" | cut -c1-7 >> "$GITHUB_OUTPUT"
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:sha-${{ steps.tags.outputs.short }}
+
+      - name: Verify image in GHCR registry
+        run: |
+          TOKEN=$(curl -fsSL -u "${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}" \
+            "https://ghcr.io/token?scope=repository:panyamhemanth/wisecow:pull&service=ghcr.io" \
+            | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")
+          curl -fsSL -H "Authorization: Bearer $TOKEN" \
+            "https://ghcr.io/v2/panyamhemanth/wisecow/tags/list" | jq -r '.tags[]'
+
+  deploy:
+    name: Deploy to kind cluster (self-hosted runner)
+    needs: publish
+    if: >
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, linux, kind]
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show environment
+        run: |
+          echo "HOME=$HOME"
+          echo "PATH=$PATH"
+          which kubectl || true
+          kubectl version --client --short 2>/dev/null || true
+          echo "KUBECONFIG=$KUBECONFIG"
+
+      - name: Ensure kind cluster is running
+        run: |
+          export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+          if ! kubectl cluster-info --context kind-wisecow >/dev/null 2>&1; then
+            echo "kind context kind-wisecow not found; creating cluster"
+            kind create cluster --config kind/kind-config.yaml --name wisecow || true
+          fi
+          kubectl cluster-info --context kind-wisecow
+
+      - name: Apply Kubernetes manifests
+        run: |
+          export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+          kubectl apply -k k8s/
+          kubectl -n wisecow rollout status deployment/wisecow --timeout=180s
+
+      - name: Set image to latest SHA
+        run: |
+          export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+          kubectl -n wisecow set image deployment/wisecow wisecow=${{ env.IMAGE }}:${{ github.sha }}
+          kubectl -n wisecow rollout status deployment/wisecow --timeout=180s
+
+      - name: Smoke test over TLS
+        run: |
+          export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+          CA_FILE="$HOME/wisecow-ca.crt"
+          kubectl -n cert-manager get secret wisecow-ca-key-pair -o jsonpath='{.data.tls\.crt}' \
+            | base64 -d > "$CA_FILE"
+          for i in $(seq 1 15); do
+            if curl -fsS --cacert "$CA_FILE" \
+              https://wisecow.127.0.0.1.sslip.io/ >/dev/null 2>&1; then
+              echo "Wisecow reachable over HTTPS"; exit 0
+            fi
+            sleep 2
+          done
+          echo "Wisecow not reachable over HTTPS" >&2
+          kubectl -n wisecow get all -o wide || true
+          kubectl -n wisecow get ingress,certificate -o wide || true
+          exit 1
+
+      - name: Print final cluster state
+        run: |
+          export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+          kubectl -n wisecow get deploy,pods,svc,ingress -o wide
+          kubectl -n cert-manager get certificate wisecow-ca -o wide || true
+          kubectl -n wisecow get certificate wisecow-tls -o wide || true

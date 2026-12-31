@@ -1,0 +1,12 @@
+.git
+.github
+k8s
+kind
+scripts
+docs
+README.md
+Makefile
+*.log
+*.pyc
+__pycache__/
+.venv/

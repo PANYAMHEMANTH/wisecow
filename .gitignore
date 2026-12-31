@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+venv/
+.venv/
+ENV/
+env.py
+
+# Logs / local output
+*.log
+docs/evidence/tmp/
+/tmp/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kubernetes / kustomize
+*.bak

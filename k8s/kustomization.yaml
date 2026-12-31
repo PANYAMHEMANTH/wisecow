@@ -1,0 +1,12 @@
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - cert-manager/selfsigned-issuer.yaml
+  - cert-manager/ca-certificate.yaml
+  - cert-manager/ca-issuer.yaml
+
+images:
+  - name: ghcr.io/panyamhemanth/wisecow
+    newTag: latest

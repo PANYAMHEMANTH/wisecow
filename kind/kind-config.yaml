@@ -1,0 +1,24 @@
+# kind cluster for the Wisecow assessment.
+# Maps host ports 80/443 into the ingress-nginx controller so TLS/HTTP can be
+# verified from the host (and by GitHub Actions self-hosted runner on this host).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+    kubeadmConfigPatchesJSON6902:
+      - group: kubeadm.k8s.io
+        version: v1beta2
+        kind: ClusterConfiguration
+        patch: |-
+          - op: add
+            path: /metadata/name
+            value: wisecow
