@@ -24,12 +24,30 @@ else
 fi
 kubectl cluster-info --context "kind-$CLUSTER_NAME" >/dev/null
 
-log "2/6 Installing ingress-nginx (tag $INGRESS_NGINX_TAG)"
-INGRESS_URL="https://kind.sigs.k8s.io/examples/ingress/$INGRESS_NGINX_TAG/deploy.yaml"
-kubectl apply -f "$INGRESS_URL"
+log "2/6 Installing ingress-nginx (helm)"
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx --force-update >/dev/null 2>&1 || true
+helm repo update >/dev/null 2>&1
+helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+  --namespace ingress-nginx --create-namespace \
+  --set controller.service.type=NodePort \
+  --set controller.extraPortMappings[0].name=http \
+  --set controller.extraPortMappings[0].port=80 \
+  --set controller.extraPortMappings[0].targetPort=80 \
+  --set controller.extraPortMappings[0].nodePort=32080 \
+  --set controller.extraPortMappings[1].name=https \
+  --set controller.extraPortMappings[1].port=443 \
+  --set controller.extraPortMappings[1].targetPort=443 \
+  --set controller.extraPortMappings[1].nodePort=32443 \
+  --wait --timeout=300s
+# Map kind nodePorts 32080/32443 to host 80/443 via the kind extraPortMappings is not
+# dynamic, so port-forward the controller service to localhost:80/443 for verification.
 kubectl -n ingress-nginx rollout status deployment/ingress-nginx-controller --timeout=180s
-# Ensure the ingress class exists before applying the app ingress
 kubectl get ingressclass nginx >/dev/null
+# Expose host ports 80/443 -> ingress controller via port-forward (background).
+nohup kubectl -n ingress-nginx port-forward service/ingress-nginx-controller 80:80 443:443 \
+  >/tmp/ingress-port-forward.log 2>&1 &
+sleep 3
+curl -fsS http://127.0.0.1:80/ >/dev/null 2>&1 || echo "note: port-forward still coming up"
 
 log "3/6 Installing cert-manager (tag $CERT_MANAGER_TAG)"
 helm repo add jetstack https://charts.jetstack.io --force-update >/dev/null 2>&1 || true
