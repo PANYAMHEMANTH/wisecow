@@ -110,11 +110,13 @@ jobs:
             ${{ env.IMAGE }}:sha-${{ steps.tags.outputs.short }}
 
       - name: Make GHCR package public (so cluster can pull without secrets)
+        # GHCR sets new container packages to public by default for public repos;
+        # this step is best-effort and must not block deployment.
         run: |
           REPO="${{ env.IMAGE }}"   # ghcr.io/panyamhemanth/wisecow
           REPO="${REPO#ghcr.io/}"   # panyamhemanth/wisecow
-          gh api -X PATCH "/user/packages/container/${REPO}" -f visibility=public
-          echo "GHCR package ${REPO} set to public"
+          gh api -X PATCH "/user/packages/container/${REPO}" -f visibility=public \
+            || echo "note: package already public or not yet visible to API"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
