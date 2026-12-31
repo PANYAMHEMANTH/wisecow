@@ -102,6 +102,15 @@ jobs:
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:sha-${{ steps.tags.outputs.short }}
 
+      - name: Make GHCR package public (so cluster can pull without secrets)
+        run: |
+          REPO="${{ env.IMAGE }}"   # ghcr.io/panyamhemanth/wisecow
+          REPO="${REPO#ghcr.io/}"   # panyamhemanth/wisecow
+          gh api -X PATCH "/user/packages/container/${REPO}" -f visibility=public
+          echo "GHCR package ${REPO} set to public"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Verify image in GHCR registry
         run: |
           TOKEN=$(curl -fsSL -u "${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}" \
