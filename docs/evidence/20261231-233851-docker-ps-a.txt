@@ -1,0 +1,10 @@
+===== docker-ps-a =====
+Command: docker ps -a
+Date: 2026-12-31T18:08:51Z
+
+CONTAINER ID   IMAGE                  COMMAND                  CREATED          STATUS                    PORTS                                                                     NAMES
+e4a117567874   kindest/node:v1.37.0   "/usr/local/bin/entr…"   19 minutes ago   Up 19 minutes             127.0.0.1:80->80/tcp, 127.0.0.1:443->443/tcp, 127.0.0.1:43397->6443/tcp   wisecow-control-plane
+e3580b05fde4   postgres:17-alpine     "docker-entrypoint.s…"   25 hours ago     Exited (0) 25 hours ago                                                                             project-sweet-db-1
+1457135f0b4e   redis:7-alpine         "docker-entrypoint.s…"   25 hours ago     Exited (0) 25 hours ago                                                                             project-sweet-redis-1
+
+===== end docker-ps-a =====

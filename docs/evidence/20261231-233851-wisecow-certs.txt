@@ -1,0 +1,12 @@
+===== wisecow-certs =====
+Command: kubectl -n cert-manager get certificate,issuer,clusterissuer -o wide
+Date: 2026-12-31T18:08:51Z
+
+NAME                                     READY   SECRET                ISSUER               STATUS                                          AGE
+certificate.cert-manager.io/wisecow-ca   True    wisecow-ca-key-pair   wisecow-selfsigned   Certificate is up to date and has not expired   16m
+
+NAME                                               READY   STATUS                AGE
+clusterissuer.cert-manager.io/wisecow-ca-issuer    True    Signing CA verified   16m
+clusterissuer.cert-manager.io/wisecow-selfsigned   True                          16m
+
+===== end wisecow-certs =====

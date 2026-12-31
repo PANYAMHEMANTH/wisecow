@@ -1,0 +1,29 @@
+===== docker-images =====
+Command: docker images
+Date: 2026-12-31T18:08:51Z
+
+REPOSITORY                                    TAG         IMAGE ID       CREATED          SIZE
+ghcr.io/panyamhemanth/wisecow                 latest      eb4c2c5925e0   4 minutes ago    141MB
+wisecow                                       local       14d59bcd5ade   23 minutes ago   142MB
+<none>                                        <none>      4d2f70ba8c0f   29 minutes ago   139MB
+sweety-app                                    local       0960da2afdbd   25 hours ago     262MB
+sweety-stacktest-worker                       latest      362dacb2dcb6   25 hours ago     262MB
+sweety-stacktest-app                          latest      44751c2d1af4   25 hours ago     262MB
+<none>                                        <none>      10a3496f8a9a   25 hours ago     382MB
+<none>                                        <none>      0dde87277a82   25 hours ago     380MB
+python                                        3.11-slim   179b34bd0da8   12 days ago      125MB
+postgres                                      17-alpine   14ade0acda6a   2 weeks ago      310MB
+ghcr.io/baarai/artex                          0.7.2       cc9772c04482   2 weeks ago      5.19GB
+ghcr.io/baarai/artex-egress-proxy             0.7.2       12fcbe19677d   2 weeks ago      90.4MB
+ghcr.io/baarai/artex-runner                   0.7.2       c82e40ae8093   2 weeks ago      96.4MB
+ghcr.io/baarai/artex-worker                   0.7.2       964b3e690144   2 weeks ago      314MB
+ghcr.io/usestrix/strix-sandbox                1.4.2       b68b0943507f   4 weeks ago      4.03GB
+postgres                                      <none>      a3c40a6a77a9   6 weeks ago      295MB
+redis                                         7-alpine    bb8953020f65   7 weeks ago      39.6MB
+ghcr.io/bittersecurity/decepticon-litellm     2.2.2       0ae8ae18039a   2 months ago     1.22GB
+ghcr.io/bittersecurity/decepticon-langgraph   2.2.2       400cf2e57c14   2 months ago     434MB
+ghcr.io/bittersecurity/decepticon-cli         2.2.2       1a1a903a06e1   2 months ago     589MB
+kindest/node                                  <none>      24f646398ba8   4 months ago     938MB
+hello-world                                   latest      e2ac70e7319a   9 months ago     10.1kB
+
+===== end docker-images =====

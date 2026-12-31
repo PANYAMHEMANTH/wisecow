@@ -1,0 +1,19 @@
+===== tls-curl =====
+Command: curl -fsS --cacert docs/evidence/wisecow-ca.crt https://wisecow.127.0.0.1.sslip.io/
+Date: 2026-12-31T18:08:51Z
+
+
+<pre> ________________________________________
+/ Research is the best place to be: you  \
+| work your buns off, and if it works    |
+| you're a hero; if it doesn't, well --  |
+| nobody else has done it yet either, so |
+\ you're still a valiant nerd.           /
+ ----------------------------------------
+        \   ^__^
+         \  (oo)\_______
+            (__)\       )\/\
+                ||----w |
+                ||     ||</pre>
+
+===== end tls-curl =====

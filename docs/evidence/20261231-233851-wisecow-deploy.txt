@@ -1,0 +1,19 @@
+===== wisecow-deploy =====
+Command: kubectl -n wisecow get deploy,pods,svc,ingress -o wide
+Date: 2026-12-31T18:08:51Z
+
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                                   SELECTOR
+deployment.apps/wisecow   2/2     2            2           16m   wisecow      ghcr.io/panyamhemanth/wisecow:8696b7addf8372a46edd7a39b03995b8969329f4   app.kubernetes.io/name=wisecow
+
+NAME                           READY   STATUS        RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+pod/wisecow-5b5ff99ddc-cmrfd   1/1     Terminating   0          16m   10.244.0.13   wisecow-control-plane   <none>           <none>
+pod/wisecow-67669b8b6c-ck9g7   1/1     Running       0          60s   10.244.0.19   wisecow-control-plane   <none>           <none>
+pod/wisecow-67669b8b6c-s7qxb   1/1     Running       0          42s   10.244.0.20   wisecow-control-plane   <none>           <none>
+
+NAME              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/wisecow   ClusterIP   10.96.198.110   <none>        80/TCP    16m   app.kubernetes.io/name=wisecow
+
+NAME                                CLASS   HOSTS                        ADDRESS         PORTS     AGE
+ingress.networking.k8s.io/wisecow   nginx   wisecow.127.0.0.1.sslip.io   10.96.103.231   80, 443   16m
+
+===== end wisecow-deploy =====
