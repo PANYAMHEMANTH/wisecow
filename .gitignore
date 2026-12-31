@@ -22,6 +22,8 @@ env.py
 
 # Logs / local output
 *.log
+# Keep the assessment sample log (it is intentionally a .log file):
+!scripts/samples/access.log
 docs/evidence/tmp/
 /tmp/
 
